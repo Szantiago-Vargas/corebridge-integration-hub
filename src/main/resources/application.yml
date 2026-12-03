@@ -1,0 +1,80 @@
+spring:
+  application:
+    name: ${SPRING_APPLICATION_NAME:corebridge-integration-hub}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/corebridge}
+    username: ${DB_USERNAME:corebridge}
+    password: ${DB_PASSWORD:corebridge}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-init-sql: ${DB_CONNECTION_INIT_SQL:SET TIME ZONE 'UTC'}
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+    show-sql: ${JPA_SHOW_SQL:false}
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    locations: classpath:db/migration
+    baseline-on-migrate: ${FLYWAY_BASELINE_ON_MIGRATE:false}
+    validate-on-migrate: true
+  security:
+    user:
+      name: ${SPRING_SECURITY_USER_NAME:corebridge}
+      password: ${SPRING_SECURITY_USER_PASSWORD:corebridge}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ${ACTUATOR_ENDPOINTS:health,info,metrics}
+  endpoint:
+    health:
+      show-details: when_authorized
+  info:
+    env:
+      enabled: true
+
+# MFT / SFTP (consumed in later phases; externalized per AGENTS.md)
+mft:
+  sftp:
+    host: ${SFTP_HOST:localhost}
+    port: ${SFTP_PORT:2222}
+    username: ${SFTP_USER:corebridge}
+    password: ${SFTP_PASSWORD:corebridge}
+    remote-outbound: ${SFTP_REMOTE_OUTBOUND:/upload/outbound}
+    remote-inbound: ${SFTP_REMOTE_INBOUND:/upload/inbound}
+    remote-quarantine: ${SFTP_REMOTE_QUARANTINE:/upload/quarantine}
+  pgp:
+    private-key-path: ${PGP_PRIVATE_KEY_PATH:}
+    public-key-path: ${PGP_PUBLIC_KEY_PATH:}
+    passphrase: ${PGP_PASSPHRASE:}
+
+# Bantotal SOAP (consumed in later phases; externalized per AGENTS.md)
+bantotal:
+  soap:
+    wsdl-url: ${BANTOTAL_WSDL_URL:http://localhost:8081/soap/bantotal?wsdl}
+    endpoint-url: ${BANTOTAL_ENDPOINT_URL:http://localhost:8081/soap/bantotal}
+    namespace-uri: http://corebridge.com/soap/bantotal
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: ${LOG_LEVEL_ROOT:INFO}
+    com.corebridge: ${LOG_LEVEL_COREBRIDGE:INFO}
+    org.springframework.web.services: ${LOG_LEVEL_SOAP:WARN}
+  pattern:
+    console: "${LOG_PATTERN_CONSOLE:%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5p [%X{correlationId}] [%thread] %logger{36} - %msg%n}"

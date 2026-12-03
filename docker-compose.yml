@@ -1,0 +1,76 @@
+name: corebridge-integration-hub
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: corebridge-postgres
+    restart: unless-stopped
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-corebridge}
+      POSTGRES_USER: ${POSTGRES_USER:-corebridge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-corebridge}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-corebridge} -d ${POSTGRES_DB:-corebridge}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  sftp:
+    image: atmoz/sftp
+    container_name: corebridge-sftp
+    restart: unless-stopped
+    ports:
+      - "${SFTP_PORT:-2222}:22"
+    environment:
+      # user:password:::upload  -> chrooted home /home/corebridge, writable 'upload' dir
+      SFTP_USERS: ${SFTP_USERS:-corebridge:corebridge:::upload}
+    volumes:
+      # SFTP-visible under /upload; container-absolute paths also created.
+      - sftp-outbound:/home/corebridge/upload/outbound
+      - sftp-inbound:/home/corebridge/upload/inbound
+      - sftp-quarantine:/home/corebridge/upload/quarantine
+      - sftp-outbound:/upload/outbound
+      - sftp-inbound:/upload/inbound
+      - sftp-quarantine:/upload/quarantine
+    healthcheck:
+      test: ["CMD-SHELL", "ssh-keyscan -T 5 -p 22 127.0.0.1 2>/dev/null | grep -q 'ssh-'"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+      start_period: 5s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: corebridge-app
+    restart: unless-stopped
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
+      SERVER_PORT: 8080
+      DB_URL: ${DB_URL:-jdbc:postgresql://postgres:5432/${POSTGRES_DB:-corebridge}}
+      DB_USERNAME: ${DB_USERNAME:-${POSTGRES_USER:-corebridge}}
+      DB_PASSWORD: ${DB_PASSWORD:-${POSTGRES_PASSWORD:-corebridge}}
+      SPRING_SECURITY_USER_NAME: ${SPRING_SECURITY_USER_NAME:-corebridge}
+      SPRING_SECURITY_USER_PASSWORD: ${SPRING_SECURITY_USER_PASSWORD:-corebridge}
+      SFTP_REMOTE_OUTBOUND: /upload/outbound
+      SFTP_REMOTE_INBOUND: /upload/inbound
+      SFTP_REMOTE_QUARANTINE: /upload/quarantine
+    depends_on:
+      postgres:
+        condition: service_healthy
+      sftp:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  sftp-outbound:
+  sftp-inbound:
+  sftp-quarantine:

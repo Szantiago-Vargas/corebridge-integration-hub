@@ -1,0 +1,50 @@
+# Build output
+target/
+out/
+build/
+*.class
+
+# Maven wrapper distribution cache (not the wrapper scripts themselves)
+.mvn/wrapper/*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Secrets / local environment
+.env
+*.env
+!.env.example
+
+# PGP / key material
+*.pgp
+*.key
+*.asc
+*.gpg
+*.pub
+secring.*
+*.pem
+
+# SFTP / PGP runtime data
+docker/sftp/**/*
+!docker/sftp/**/.gitkeep
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+AGENTS.md
