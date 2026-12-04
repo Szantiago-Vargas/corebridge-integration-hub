@@ -54,6 +54,9 @@ public class MftBatchTransfer {
     @Column(name = "error_details", columnDefinition = "TEXT")
     private String errorDetails;
 
+    @Column(name = "correlation_id", length = 64)
+    private String correlationId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -152,6 +155,14 @@ public class MftBatchTransfer {
 
     public void setErrorDetails(String errorDetails) {
         this.errorDetails = errorDetails;
+    }
+
+    public String getCorrelationId() {
+        return correlationId;
+    }
+
+    public void setCorrelationId(String correlationId) {
+        this.correlationId = correlationId;
     }
 
     public Instant getCreatedAt() {

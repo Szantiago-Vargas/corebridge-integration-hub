@@ -28,7 +28,7 @@ spring:
       name: ${SPRING_SECURITY_USER_NAME:corebridge}
       password: ${SPRING_SECURITY_USER_PASSWORD:corebridge}
   webservices:
-    path: /ws/*
+    path: /ws
 
 server:
   port: ${SERVER_PORT:8080}
@@ -45,20 +45,28 @@ management:
     env:
       enabled: true
 
-# MFT / SFTP (consumed in later phases; externalized per AGENTS.md)
+# MFT / SFTP batch pipeline (Fase 4; externalized per AGENTS.md)
 mft:
   sftp:
-    host: ${SFTP_HOST:localhost}
-    port: ${SFTP_PORT:2222}
-    username: ${SFTP_USER:corebridge}
-    password: ${SFTP_PASSWORD:corebridge}
-    remote-outbound: ${SFTP_REMOTE_OUTBOUND:/upload/outbound}
-    remote-inbound: ${SFTP_REMOTE_INBOUND:/upload/inbound}
-    remote-quarantine: ${SFTP_REMOTE_QUARANTINE:/upload/quarantine}
+    host: ${MFT_SFTP_HOST:${SFTP_HOST:localhost}}
+    port: ${MFT_SFTP_PORT:${SFTP_PORT:2222}}
+    username: ${MFT_SFTP_USERNAME:${SFTP_USER:corebridge}}
+    password: ${MFT_SFTP_PASSWORD:${SFTP_PASSWORD:corebridge}}
+    remote-outbound: ${MFT_SFTP_REMOTE_OUTBOUND:${SFTP_REMOTE_OUTBOUND:/upload/outbound}}
+    remote-inbound: ${MFT_SFTP_REMOTE_INBOUND:${SFTP_REMOTE_INBOUND:/upload/inbound}}
+    remote-quarantine: ${MFT_SFTP_REMOTE_QUARANTINE:${SFTP_REMOTE_QUARANTINE:/upload/quarantine}}
+    connect-timeout-ms: ${MFT_SFTP_CONNECT_TIMEOUT_MS:10000}
+    max-retries: ${MFT_SFTP_MAX_RETRIES:3}
+    retry-backoff-ms: ${MFT_SFTP_RETRY_BACKOFF_MS:1000}
   pgp:
     private-key-path: ${PGP_PRIVATE_KEY_PATH:}
     public-key-path: ${PGP_PUBLIC_KEY_PATH:}
-    passphrase: ${PGP_PASSPHRASE:}
+  # Symmetric PGP passphrase for .csv.pgp is read from env MFT_PGP_PASSPHRASE (never commit secrets).
+  local-work-dir: ${MFT_LOCAL_WORK_DIR:${java.io.tmpdir}/corebridge-mft}
+  local-quarantine-dir: ${MFT_LOCAL_QUARANTINE_DIR:${java.io.tmpdir}/corebridge-mft-quarantine}
+  scheduler:
+    enabled: ${MFT_SCHEDULER_ENABLED:false}
+    cron: ${MFT_SCHEDULER_CRON:0 0 2 * * *}
 
 # Bantotal SOAP (consumed in later phases; externalized per AGENTS.md)
 bantotal:

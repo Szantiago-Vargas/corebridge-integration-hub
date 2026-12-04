@@ -27,8 +27,8 @@ services:
     ports:
       - "${SFTP_PORT:-2222}:22"
     environment:
-      # user:password:::upload  -> chrooted home /home/corebridge, writable 'upload' dir
-      SFTP_USERS: ${SFTP_USERS:-corebridge:corebridge:::upload}
+      # user:password:uid:gid:dirs -> writable SFTP dirs; uid/gid match owned upload volumes.
+      SFTP_USERS: ${SFTP_USERS:-corebridge:corebridge:1001:100:upload/outbound,upload/inbound,upload/quarantine}
     volumes:
       # SFTP-visible under /upload; container-absolute paths also created.
       - sftp-outbound:/home/corebridge/upload/outbound
@@ -37,6 +37,8 @@ services:
       - sftp-outbound:/upload/outbound
       - sftp-inbound:/upload/inbound
       - sftp-quarantine:/upload/quarantine
+    # Ensure the SFTP user can write upload dirs even when volumes are mounted root-owned.
+    entrypoint: ["/bin/sh", "-c", "chown -R 1001:100 /home/*/upload /upload 2>/dev/null || true; exec /entrypoint"]
     healthcheck:
       test: ["CMD-SHELL", "ssh-keyscan -T 5 -p 22 127.0.0.1 2>/dev/null | grep -q 'ssh-'"]
       interval: 5s
@@ -63,6 +65,16 @@ services:
       SFTP_REMOTE_OUTBOUND: /upload/outbound
       SFTP_REMOTE_INBOUND: /upload/inbound
       SFTP_REMOTE_QUARANTINE: /upload/quarantine
+      # MFT pipeline (Fase 4): app reaches SFTP service inside compose network.
+      MFT_SFTP_HOST: sftp
+      MFT_SFTP_PORT: 22
+      MFT_SFTP_USERNAME: ${SFTP_USER:-corebridge}
+      MFT_SFTP_PASSWORD: ${SFTP_PASSWORD:-corebridge}
+      MFT_SFTP_REMOTE_OUTBOUND: /upload/outbound
+      MFT_SFTP_REMOTE_INBOUND: /upload/inbound
+      MFT_SFTP_REMOTE_QUARANTINE: /upload/quarantine
+      MFT_PGP_PASSPHRASE: ${MFT_PGP_PASSPHRASE:-dev-mft-secret-passphrase}
+      MFT_SCHEDULER_ENABLED: ${MFT_SCHEDULER_ENABLED:-false}
     depends_on:
       postgres:
         condition: service_healthy

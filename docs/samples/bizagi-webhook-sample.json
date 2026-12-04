@@ -1,0 +1,10 @@
+{
+  "transactionReference": "BIZ-20261204-0001",
+  "customerDocumentType": "CC",
+  "customerDocumentNumber": "1018456789",
+  "accountNumber": "001987654321",
+  "operationCode": "DISBURSEMENT_LOAN",
+  "amount": 25000.00,
+  "currency": "COP",
+  "valueDate": "2026-12-04"
+}
