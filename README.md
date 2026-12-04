@@ -8,7 +8,7 @@ un BPM (**Bizagi**), servicios **SOAP** de Core Banking, sistemas satélite y pi
 
 - **Online:** `Bizagi REST` → `CoreBridge` → `Bantotal SOAP`, con idempotencia, auditoría y
   clasificación de errores (fallo técnico SOAP **502** vs rechazo funcional).
-- **Batch (Fase 4, estilo GoAnywhere MFT):** extraer `APPROVED` → archivo CSV con cabecera/detalle/
+- **Batch (estilo GoAnywhere MFT):** extraer `APPROVED` → archivo CSV con cabecera/detalle/
   control + `SHA-256` → cifrar **PGP simétrico AES-256** (`.csv.pgp`) → **SFTP** `/upload/outbound`
   con reintentos → validación → **cuarentena** `/upload/quarantine` → conciliación
   **`reconcile_daily_batch` PL/pgSQL** (`MATCHED`/`DISCREPANCY`).
@@ -102,7 +102,7 @@ docker compose config      # valida Compose
 
 ## API REST (autenticación `X-API-Key`; `X-Correlation-ID` opcional)
 
-### Fase 3 — Bizagi → CoreBridge → Bantotal
+### Bizagi → CoreBridge → Bantotal
 
 ```bash
 curl -sS -X POST http://localhost:8080/api/v1/integrations/bantotal/transactions \
@@ -127,7 +127,7 @@ curl -sS http://localhost:8080/api/v1/integrations/transactions/txn-0001 \
 funcional; `502` `TECHNICAL_SOAP`; `ProblemDetail` RFC 7807. Mock `operationCode=REJECT_TEST` o
 `amount>50000` → `returnCode=51`.
 
-### Fase 4 — MFT batch / PGP / SFTP / conciliación
+### MFT batch / PGP / SFTP / conciliación
 
 ```bash
 # Dispara manualmente el cierre diario (generar -> cifrar -> SFTP -> cuarentena -> reconciliar)

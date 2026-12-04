@@ -1,4 +1,4 @@
--- CoreBridge Integration Hub — operational reconciliation reporting view (Fase 4.1).
+-- CoreBridge Integration Hub — operational reconciliation reporting view.
 -- Joins daily_reconciliation_summary with per-date MFT batch counts (TRANSFERRED vs QUARANTINED).
 -- Ready for Power BI / Excel / any JDBC/BI tool. Names kept in English per project convention.
 

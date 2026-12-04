@@ -65,7 +65,7 @@ services:
       SFTP_REMOTE_OUTBOUND: /upload/outbound
       SFTP_REMOTE_INBOUND: /upload/inbound
       SFTP_REMOTE_QUARANTINE: /upload/quarantine
-      # MFT pipeline (Fase 4): app reaches SFTP service inside compose network.
+      # MFT pipeline: app reaches SFTP service inside compose network.
       MFT_SFTP_HOST: sftp
       MFT_SFTP_PORT: 22
       MFT_SFTP_USERNAME: ${SFTP_USER:-corebridge}

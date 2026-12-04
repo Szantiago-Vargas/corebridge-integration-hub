@@ -29,7 +29,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
- * Integración Fase 3 con `MockWebServer` (OkHttp) + Testcontainers PostgreSQL.
+ * Integración SOAP Bantotal con `MockWebServer` (OkHttp) + Testcontainers PostgreSQL.
  *
  * <p>Simula respuestas SOAP XML válidas (`returnCode=00`), rechazo de negocio (`returnCode=51`
  * fondos insuficientes), `SOAP-FAULT` 500 y timeouts; verifica que todos los estados queden

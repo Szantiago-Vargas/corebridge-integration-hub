@@ -45,7 +45,7 @@ management:
     env:
       enabled: true
 
-# MFT / SFTP batch pipeline (Fase 4; externalized per AGENTS.md)
+# MFT / SFTP batch pipeline (externalized per AGENTS.md)
 mft:
   sftp:
     host: ${MFT_SFTP_HOST:${SFTP_HOST:localhost}}
