@@ -21,6 +21,7 @@ import com.corebridge.domain.DuplicateTransactionException;
 import com.corebridge.domain.IdempotencyService;
 import com.corebridge.domain.IntegrationAuditLog;
 import com.corebridge.domain.IntegrationAuditService;
+import com.corebridge.service.TransactionOrchestrationService;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,6 +65,8 @@ class IntegrationControllerSecurityTest {
     @MockBean private IdempotencyService idempotencyService;
 
     @MockBean private IntegrationAuditService auditService;
+
+    @MockBean private TransactionOrchestrationService orchestrationService;
 
     @Test
     void requestWithoutApiKeyReturns401() throws Exception {

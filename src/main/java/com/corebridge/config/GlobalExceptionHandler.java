@@ -1,6 +1,7 @@
 package com.corebridge.config;
 
 import com.corebridge.domain.DuplicateTransactionException;
+import com.corebridge.soap.BantotalSoapFaultException;
 import jakarta.validation.ConstraintViolationException;
 import java.net.URI;
 import java.time.Instant;
@@ -74,6 +75,33 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> handleDuplicate(DuplicateTransactionException ex) {
         ProblemDetail problem = base(HttpStatus.CONFLICT, "Conflict", ex.getMessage());
         problem.setProperty("transactionReference", ex.getTransactionReference());
+        return respond(problem);
+    }
+
+    /**
+     * Fallo de integración Bantotal. `TECHNICAL_SOAP` → 502 Bad Gateway; `FUNCTIONAL_REJECTION` →
+     * 422 Unprocessable Entity. `ProblemDetail` con `correlationId`, `transactionReference`,
+     * `returnCode`, `faultType`.
+     */
+    @ExceptionHandler(BantotalSoapFaultException.class)
+    public ResponseEntity<ProblemDetail> handleBantotalSoapFault(BantotalSoapFaultException ex) {
+        org.springframework.http.HttpStatus status = ex.getHttpStatus();
+        String title = ex.isTechnicalSoap() ? "Bad Gateway" : "Unprocessable Entity";
+        String detail =
+                ex.isTechnicalSoap()
+                        ? "Fallo técnico SOAP con Bantotal: " + ex.getMessage()
+                        : "Rechazo funcional del Core Bantotal: " + ex.getMessage();
+        ProblemDetail problem = base(status, title, detail);
+        problem.setProperty("faultType", ex.getFaultType().name());
+        if (ex.getCorrelationId() != null) {
+            problem.setProperty("correlationId", ex.getCorrelationId());
+        }
+        if (ex.getTransactionReference() != null) {
+            problem.setProperty("transactionReference", ex.getTransactionReference());
+        }
+        if (ex.getReturnCode() != null) {
+            problem.setProperty("returnCode", ex.getReturnCode());
+        }
         return respond(problem);
     }
 

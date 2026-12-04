@@ -27,6 +27,8 @@ spring:
     user:
       name: ${SPRING_SECURITY_USER_NAME:corebridge}
       password: ${SPRING_SECURITY_USER_PASSWORD:corebridge}
+  webservices:
+    path: /ws/*
 
 server:
   port: ${SERVER_PORT:8080}
@@ -61,9 +63,12 @@ mft:
 # Bantotal SOAP (consumed in later phases; externalized per AGENTS.md)
 bantotal:
   soap:
+    url: ${BANTOTAL_SOAP_URL:http://localhost:8080/ws/bantotal}
     wsdl-url: ${BANTOTAL_WSDL_URL:http://localhost:8081/soap/bantotal?wsdl}
     endpoint-url: ${BANTOTAL_ENDPOINT_URL:http://localhost:8081/soap/bantotal}
     namespace-uri: http://corebridge.com/soap/bantotal
+    connect-timeout-ms: ${BANTOTAL_SOAP_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${BANTOTAL_SOAP_READ_TIMEOUT_MS:10000}
 
 springdoc:
   api-docs:
